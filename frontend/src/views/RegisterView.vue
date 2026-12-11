@@ -33,46 +33,58 @@ function onSubmit() {
 
         <div class="form__field">
           <label class="form__label" for="name">Имя</label>
-          <input
-            id="name"
-            v-model="form.name"
-            class="form__input"
-            type="text"
-            placeholder="Введите имя"
-          />
+          <div class="form__input-wrapper">
+            <input
+              id="name"
+              v-model="form.name"
+              class="form__input"
+              type="text"
+              placeholder="Введите имя"
+            />
+            <img class="form__chevron" src="@/assets/images/icons/chevron.svg" alt="" />
+          </div>
         </div>
 
         <div class="form__field">
           <label class="form__label" for="username">Username</label>
-          <input
-            id="username"
-            v-model="form.username"
-            class="form__input"
-            type="text"
-            placeholder="Введите уникальный username"
-          />
+          <div class="form__input-wrapper">
+            <input
+              id="username"
+              v-model="form.username"
+              class="form__input"
+              type="text"
+              placeholder="Введите уникальный username"
+            />
+            <img class="form__chevron" src="@/assets/images/icons/chevron.svg" alt="" />
+          </div>
         </div>
 
         <div class="form__field">
           <label class="form__label" for="password">Пароль</label>
-          <input
-            id="password"
-            v-model="form.password"
-            class="form__input"
-            type="password"
-            placeholder="Придумайте надёжный пароль"
-          />
+          <div class="form__input-wrapper">
+            <input
+              id="password"
+              v-model="form.password"
+              class="form__input"
+              type="password"
+              placeholder="Придумайте надёжный пароль"
+            />
+            <img class="form__chevron" src="@/assets/images/icons/chevron.svg" alt="" />
+          </div>
         </div>
 
         <div class="form__field">
           <label class="form__label" for="confirm">Пароль</label>
-          <input
-            id="confirm"
-            v-model="form.confirm"
-            class="form__input"
-            type="password"
-            placeholder="Повторите свой пароль"
-          />
+          <div class="form__input-wrapper">
+            <input
+              id="confirm"
+              v-model="form.confirm"
+              class="form__input"
+              type="password"
+              placeholder="Повторите свой пароль"
+            />
+            <img class="form__chevron" src="@/assets/images/icons/chevron.svg" alt="" />
+          </div>
         </div>
 
         <p class="form__note">
@@ -116,10 +128,11 @@ function onSubmit() {
   &__inner {
     display: flex;
     flex: 1;
+    width: 100%;
     align-items: center;
     justify-content: center;
     gap: 204px;
-    margin: 0 auto;
+    padding: 0 250px;
     background-color: $page-inner-bg;
   }
   &__cross {
@@ -170,14 +183,28 @@ function onSubmit() {
     padding-left: 17px;
   }
 
+  &__input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
   &__input {
+    width: 100%;
     height: 44px;
-    padding: 0 16px;
+    padding-left: 16px;
     border: 1px solid $input-stroke;
     border-radius: $radius-pill;
     background-image: linear-gradient(to bottom, $input-bg-from, $input-bg-to);
     outline: none;
     transition: border-color 0.2s ease;
+  }
+
+  &__chevron {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
   }
 
   &__input::placeholder {
