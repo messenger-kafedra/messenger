@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: "Manrope", sans-serif;
+
   --color-surface: #FFFFFF;
   --color-page-bg: #F1F5F9;
   --color-input-from: #E0E7F9;
@@ -9,10 +11,6 @@
   --color-placeholder: #94A3B8;
   --color-btn-from: #3B82F6;
   --color-btn-to: #2563EB;
-}
-
-:root {
-  font-family: sans-serif;
 }
 
 *,
@@ -33,5 +31,4 @@ a {
 button,
 input {
   font: inherit;
-  color: inherit;
 }
