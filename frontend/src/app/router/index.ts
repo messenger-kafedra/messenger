@@ -6,10 +6,10 @@ const routes = [
     redirect: '/register',
   },
   {
-    path: '/register', name: 'register', component: () => import('@/views/RegisterView.vue'),
+    path: '/register', name: 'register', component: () => import('@/pages/register/ui/RegisterView.vue'),
   },
   {
-    path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'),
+    path: '/login', name: 'login', component: () => import('@/pages/login/ui/LoginView.vue'),
   },
 ]
 
