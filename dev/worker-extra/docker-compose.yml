@@ -1,0 +1,17 @@
+services:
+  worker-extra:
+    image: messenger-php:8.3
+    container_name: dev_worker_extra
+    restart: unless-stopped
+    env_file: ../app/.env
+    volumes:
+      - ${APP_CODE_PATH}:/var/www/html
+    command: >
+      sh -c 'if [ -f /var/www/html/artisan ]; then exec php /var/www/html/artisan queue:work --queue=high,notifications --sleep=1 --tries=3; else echo "Waiting for code..."; exec sleep infinity; fi'
+    networks:
+      messenger_net:
+        aliases: [worker-extra]
+networks:
+  messenger_net:
+    name: messenger_dev_net
+    external: true

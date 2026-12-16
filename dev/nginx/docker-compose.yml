@@ -1,0 +1,18 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: dev_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    env_file: ../app/.env
+    volumes:
+      - ${APP_CODE_PATH}:/var/www/html
+      - ./default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      messenger_net:
+        aliases: [nginx]
+networks:
+  messenger_net:
+    name: messenger_dev_net
+    external: true

@@ -1,0 +1,23 @@
+services:
+  frontend:
+    image: messenger-node:24
+    container_name: prod_frontend
+    restart: always
+    env_file: .env
+    volumes:
+      - ${FRONTEND_CODE_PATH}:/app:ro
+      - prod_node_modules:/app/node_modules
+      - prod_frontend_dist:/dist
+    command: >
+      sh -c 'if [ -f /app/package-lock.json ]; then cp -r /app/. /tmp/build-src && cd /tmp/build-src && npm ci && npm run build && rm -rf /dist/* && cp -r dist/* /dist/; exec sleep infinity; elif [ -f /app/pnpm-lock.yaml ]; then cp -r /app/. /tmp/build-src && cd /tmp/build-src && corepack enable && pnpm install --frozen-lockfile && pnpm build && rm -rf /dist/* && cp -r dist/* /dist/; exec sleep infinity; elif [ -f /app/yarn.lock ]; then cp -r /app/. /tmp/build-src && cd /tmp/build-src && corepack enable && yarn install --frozen-lockfile && yarn build && rm -rf /dist/* && cp -r dist/* /dist/; exec sleep infinity; else echo "Waiting for frontend code..."; exec sleep infinity; fi'
+    networks:
+      messenger_net:
+        aliases: [frontend]
+volumes:
+  prod_node_modules:
+  prod_frontend_dist:
+    name: prod_frontend_dist
+networks:
+  messenger_net:
+    name: messenger_prod_net
+    external: true
