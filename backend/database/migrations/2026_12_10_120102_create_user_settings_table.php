@@ -8,20 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('user_contacts', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+        Schema::create('user_settings', function (Blueprint $table) {
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignUuid('contact_user_id')->constrained('users')->cascadeOnDelete();
-            $table->string('alias', 100)->nullable();
-            $table->boolean('is_blocked')->default(false);
-            $table->timestamps();
-
-            $table->unique(['user_id', 'contact_user_id']);
+            $table->primary('user_id');
+            $table->enum('theme', ['light', 'dark'])->default('light');
+            $table->boolean('sound_enabled')->default(true);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('user_contacts');
+        Schema::dropIfExists('user_settings');
     }
 };
