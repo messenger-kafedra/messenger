@@ -1,9 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { HomePage } from '@/pages/home'
 
 const routes = [
   {
-    path: '/',
-    redirect: '/register',
+    path: '/', name: 'Home', component: () => import('@/pages/home/ui/HomePage.vue'),
+    //redirect: '/register',
   },
   {
     path: '/register', name: 'register', component: () => import('@/pages/register/ui/RegisterView.vue'),
