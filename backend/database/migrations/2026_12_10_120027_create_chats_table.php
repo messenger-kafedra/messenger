@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('type', 20)->default('personal');
             $table->string('title', 100)->nullable();
             $table->string('avatar_url')->nullable();
-            $table->string('invite_token')->unique()->nullable();
+            $table->timestamp('last_message_at')->nullable()->index();
             $table->foreignUuid('created_by')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });

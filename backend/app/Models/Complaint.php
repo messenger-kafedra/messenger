@@ -11,9 +11,11 @@ class Complaint extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'reports';
+
     protected $fillable = [
         'reporter_id',
-        'target_user_id',
+        'reported_user_id',
         'message_id',
         'reason',
         'status',
@@ -27,7 +29,7 @@ class Complaint extends Model
 
     public function targetUser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'target_user_id');
+        return $this->belongsTo(User::class, 'reported_user_id');
     }
 
     public function message(): BelongsTo

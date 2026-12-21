@@ -19,25 +19,26 @@ class UserSetting extends Model
     protected $fillable = [
         'user_id',
         'theme',
+        'notifications_enabled',
         'sound_enabled',
         'notify_site',
-        'notify_email',
-        'notify_push',
+        'email_notifications',
+        'push_enabled',
         'notify_new_messages',
         'notify_mentions',
         'notify_replies',
-        'last_seen_visibility',
-        'who_can_message',
-        'two_factor_enabled',
+        'privacy_last_seen',
+        'privacy_messages',
     ];
 
     protected function casts(): array
     {
         return [
+            'notifications_enabled' => 'boolean',
             'sound_enabled' => 'boolean',
             'notify_site' => 'boolean',
-            'notify_email' => 'boolean',
-            'notify_push' => 'boolean',
+            'email_notifications' => 'boolean',
+            'push_enabled' => 'boolean',
             'notify_new_messages' => 'boolean',
             'notify_mentions' => 'boolean',
             'notify_replies' => 'boolean',
