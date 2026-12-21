@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedInteger('unread_count')->default(0);
             $table->boolean('is_pinned')->default(false);
             $table->boolean('is_archived')->default(false);
-            $table->boolean('notifications_enabled')->default(true);
+            $table->timestamp('joined_at')->useCurrent();
             $table->boolean('can_send_messages')->default(true);
             $table->timestamps();
 

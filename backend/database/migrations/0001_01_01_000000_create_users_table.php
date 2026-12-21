@@ -10,19 +10,19 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('username', 30)->unique();
+            $table->string('username', 50)->unique();
             $table->string('first_name', 100);
             $table->string('last_name', 100)->nullable();
-            $table->string('phone', 20)->unique()->nullable();
+            $table->string('phone', 16)->unique();
             $table->string('email')->unique()->nullable();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('password_hash');
             $table->string('avatar_url')->nullable();
             $table->text('bio')->nullable();
             $table->string('role', 20)->default('user');
-            $table->string('status', 20)->default('active');
+            $table->enum('status', ['active', 'blocked'])->default('active');
             $table->string('presence_status', 20)->default('offline');
-            $table->timestamp('last_seen_at')->nullable();
+            $table->timestamp('last_seen')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

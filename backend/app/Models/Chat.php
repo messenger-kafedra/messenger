@@ -18,7 +18,7 @@ class Chat extends Model
         'type',
         'title',
         'avatar_url',
-        'invite_token',
+        'last_message_at',
         'created_by',
     ];
 
@@ -35,13 +35,14 @@ class Chat extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'chat_members')
+            ->using(ChatMember::class)
             ->withPivot([
                 'id',
                 'role',
                 'unread_count',
                 'is_pinned',
                 'is_archived',
-                'notifications_enabled',
+                'joined_at',
                 'can_send_messages',
             ])
             ->withTimestamps();
@@ -54,6 +55,6 @@ class Chat extends Model
 
     public function lastMessage(): HasOne
     {
-        return $this->hasOne(Message::class)->latestOfMany();
+        return $this->hasOne(Message::class)->latest('created_at')->orderByDesc('id');
     }
 }

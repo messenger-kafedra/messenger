@@ -8,11 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('user_contacts', function (Blueprint $table) {
+        Schema::create('contacts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignUuid('contact_user_id')->constrained('users')->cascadeOnDelete();
-            $table->string('alias', 100)->nullable();
+            $table->string('custom_name', 100)->nullable();
             $table->boolean('is_blocked')->default(false);
             $table->timestamps();
 
@@ -22,6 +22,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('user_contacts');
+        Schema::dropIfExists('contacts');
     }
 };

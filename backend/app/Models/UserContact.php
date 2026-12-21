@@ -11,10 +11,12 @@ class UserContact extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'contacts';
+
     protected $fillable = [
         'user_id',
         'contact_user_id',
-        'alias',
+        'custom_name',
         'is_blocked',
     ];
 

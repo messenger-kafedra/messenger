@@ -13,17 +13,19 @@ class MessageAttachment extends Model
 
     protected $fillable = [
         'message_id',
-        'type',
+        'file_type',
         'file_url',
         'file_name',
-        'file_size',
+        'size_bytes',
         'mime_type',
+        'duration_seconds',
     ];
 
     protected function casts(): array
     {
         return [
-            'file_size' => 'integer',
+            'size_bytes' => 'integer',
+            'duration_seconds' => 'decimal:3',
         ];
     }
 

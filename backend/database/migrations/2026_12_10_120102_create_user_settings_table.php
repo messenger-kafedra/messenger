@@ -12,18 +12,19 @@ return new class extends Migration
             $table->foreignUuid('user_id')->primary()->constrained('users')->cascadeOnDelete();
 
             $table->enum('theme', ['light', 'dark'])->default('light');
+            $table->boolean('notifications_enabled')->default(true);
             $table->boolean('sound_enabled')->default(true);
 
             $table->boolean('notify_site')->default(true);
-            $table->boolean('notify_email')->default(false);
-            $table->boolean('notify_push')->default(true);
+            $table->boolean('email_notifications')->default(false);
+            $table->boolean('push_enabled')->default(true);
 
             $table->boolean('notify_new_messages')->default(true);
             $table->boolean('notify_mentions')->default(true);
             $table->boolean('notify_replies')->default(true);
 
-            $table->enum('last_seen_visibility', ['everyone', 'contacts', 'nobody'])->default('everyone');
-            $table->enum('who_can_message', ['everyone', 'contacts'])->default('everyone');
+            $table->enum('privacy_last_seen', ['everyone', 'contacts', 'nobody'])->default('everyone');
+            $table->enum('privacy_messages', ['everyone', 'contacts'])->default('everyone');
 
             $table->boolean('two_factor_enabled')->default(false);
 
