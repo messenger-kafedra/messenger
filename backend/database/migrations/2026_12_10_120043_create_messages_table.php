@@ -11,22 +11,23 @@ return new class extends Migration
         Schema::create('messages', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('chat_id')->constrained('chats')->cascadeOnDelete();
-            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignUuid('sender_id')->constrained('users')->cascadeOnDelete();
+            $table->enum('type', ['TEXT', 'MEDIA'])->default('TEXT');
             $table->uuid('reply_to_message_id')->nullable();
+            $table->uuid('quoted_message_id')->nullable();
             $table->text('quoted_text')->nullable();
-            $table->foreignUuid('forwarded_from_user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->uuid('forwarded_from_message_id')->nullable();
             $table->text('text')->nullable();
-            $table->boolean('is_read')->default(false);
+            $table->index(['chat_id', 'created_at', 'id']);
             $table->timestamp('edited_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
 
         Schema::table('messages', function (Blueprint $table) {
-            $table->foreign('reply_to_message_id')
-                ->references('id')
-                ->on('messages')
-                ->nullOnDelete();
+            foreach (['reply_to_message_id', 'quoted_message_id', 'forwarded_from_message_id'] as $field) {
+                $table->foreign($field)->references('id')->on('messages')->nullOnDelete();
+            }
         });
     }
 
