@@ -94,6 +94,6 @@ class User extends Authenticatable
 
     public function receivedComplaints(): HasMany
     {
-        return $this->hasMany(Complaint::class, 'target_user_id');
+        return $this->hasMany(Complaint::class, 'reported_user_id');
     }
 }
