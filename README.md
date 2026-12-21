@@ -1,18 +1,27 @@
-# Поднятие окружения Messenger (Linux, macOS, Windows)
+# Messenger — README (Backend & Frontend)
+
+Стек проекта:
+
+* **Backend:** PHP 8.3 (FPM), Laravel 12, Composer 2+, кэш и очереди на драйвере `database` (лимит кэша в БД — **350 МБ**), WebSocket через **Laravel Reverb**.
+* **Frontend:** Node.js 24, установка зависимостей строго по lock-файлу (`npm ci` / `pnpm install --frozen-lockfile` / `yarn install --frozen-lockfile`).
+* **Инфраструктура:** PostgreSQL 15 Alpine, Nginx, Mailpit (`dev`), SMTP (`prod`), HTTPS/TLS (`prod`), Docker Compose.
 
 ---
 
-## 1. Подготовка ОС
+## 1. Подготовка хоста: Linux, macOS, Windows
 
-### Linux
+### Linux (Arch / Ubuntu / Debian)
 
-1. Установите **Docker Engine**, плагин **Docker Compose v2** (`docker compose`), `git` и `openssl`.
-2. Добавьте текущего пользователя в группу `docker` и переоткройте сессию:
+1. Установите **Docker Engine + Docker Compose v2** (`docker compose`) и **Git**.
+2. Проверьте, что пользователь входит в группу `docker` (или запускайте команды с `sudo` при необходимости):
 ```bash
 sudo usermod -aG docker "$USER"
 newgrp docker
 
-3. Проверьте занятые порты, чтобы избежать конфликтов (`address already in use`):
+```
+
+
+3. Проверьте занятые порты (`80`, `443`, `8080`, `5173`, `8025` и др.):
 ```bash
 ss -tulpn
 
@@ -22,9 +31,9 @@ ss -tulpn
 
 ### macOS
 
-1. Установите **Docker Desktop** и `git` (через Homebrew или установщик).
+1. Установите **Docker Desktop** (включает `docker compose` и CLI) и **Homebrew** / **Git**.
 2. Запустите **Docker Desktop** и дождитесь статуса `Engine running`.
-3. В настройках Docker Desktop выделите достаточно ресурсов (рекомендуется от 4 ГБ ОЗУ).
+3. В **Docker Desktop → Settings → Resources** выделите достаточно CPU/RAM (минимум 4 ГБ ОЗУ для БД, PHP-FPM, Reverb, воркеров и сборки фронта).
 4. Для проверки занятых портов используйте:
 ```bash
 lsof -iTCP -sTCP:LISTEN
@@ -33,11 +42,12 @@ lsof -iTCP -sTCP:LISTEN
 
 
 
-### Windows
+### Windows (Windows 10 / 11)
 
-1. Установите **Docker Desktop** с включенным бэкендом **WSL 2** и установите дистрибутив Linux (например, Ubuntu) в WSL 2.
-2. Работайте внутри файловой системы WSL 2 (например, `~/messenger-infra` и `/opt/messenger`), а не через `/mnt/c/...` — это заметно ускоряет ввод-вывод Docker.
-3. Проверку занятых портов в PowerShell можно выполнить командой:
+1. Установите **Docker Desktop** с включённым бэкендом **WSL 2** (`WSL 2 based engine` в настройках Docker Desktop).
+2. Установите дистрибутив Linux в WSL 2 (например, Ubuntu) и **Git**.
+3. **Важно:** храните и запускайте репозиторий и тома внутри файловой системы WSL 2 (например, `~/messenger-infra` и `/opt/messenger`), а не на диске `C:\...` через `/mnt/c/...` — это заметно ускоряет работу PHP-FPM, Composer и `npm ci` / Vite.
+4. Все команды ниже выполняйте в терминале **WSL 2**. Проверку портов в PowerShell можно выполнить командой:
 ```powershell
 Get-NetTCPConnection -State Listen
 
@@ -47,9 +57,32 @@ Get-NetTCPConnection -State Listen
 
 ---
 
-## 2. Подготовка каталогов и прав
+## 2. Структура проекта и путей
 
-Создайте рабочие папки для инфраструктуры, кода приложений и сертификатов:
+```text
+~/messenger-infra/
+├── docker/
+│   ├── php/Dockerfile          # PHP 8.3 FPM + расширения + Composer 2+
+│   └── node/Dockerfile         # Node.js 24
+├── dev/                        # Динамический dev-контур (HTTP, Mailpit)
+├── prod/                       # Зафиксированный prod-контур (HTTPS/TLS, SMTP)
+└── deploy.sh
+
+/opt/messenger/
+├── dev/
+│   ├── src/                    # Код бэкенда (Laravel 12)
+│   └── frontend/               # Код фронтенда (Node 24)
+└── prod/
+    ├── src/                    # Код бэкенда (Laravel 12)
+    └── frontend/               # Код фронтенда (Node 24)
+
+```
+
+---
+
+## 3. Поднятие окружения и запуск сервисов
+
+### Шаг 1. Создание директорий и сборка базовых образов
 
 ```bash
 mkdir -p ~/messenger-infra/{docker/php,docker/node} \
@@ -59,39 +92,12 @@ mkdir -p ~/messenger-infra/{docker/php,docker/node} \
 sudo mkdir -p /opt/messenger/{dev,prod}/{src/public,frontend}
 sudo chown -R "$USER":"$USER" /opt/messenger
 
-```
-
-### TLS-сертификаты для `prod`
-
-Для запуска `prod` по HTTPS/TLS в `~/messenger-infra/prod/nginx/certs/` должны лежать `server.crt` и `server.key` (в Git их коммитить не нужно). Для локального теста можно сгенерировать временный самоподписанный сертификат:
-
-```bash
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-  -keyout ~/messenger-infra/prod/nginx/certs/server.key \
-  -out ~/messenger-infra/prod/nginx/certs/server.crt \
-  -subj "/CN=localhost"
-
-```
-
----
-
-## 3. Сборка образов и запуск окружений
-
-Убедитесь, что конфиги и скрипт `~/messenger-infra/deploy.sh` размещены на своих местах и скрипт исполняемый:
-
-```bash
 chmod +x ~/messenger-infra/deploy.sh
-
-```
-
-### Сборка образов PHP 8.3 и Node.js 24
-
-```bash
 ~/messenger-infra/deploy.sh dev build-image
 
 ```
 
-### Запуск `dev` (динамический состав через `nodes.conf`, HTTP, Mailpit)
+### Шаг 2. Запуск `dev`-контура
 
 ```bash
 ~/messenger-infra/deploy.sh dev apply
@@ -99,15 +105,20 @@ chmod +x ~/messenger-infra/deploy.sh
 
 ```
 
-Стандартные порты в `dev`:
+По умолчанию в `dev` поднимаются:
 
-* `nginx` — `8080`
-* `mailpit` (веб-интерфейс) — `8025`
-* `frontend` — `5173`
+* `dev_postgres` (`postgres:15-alpine`) — порт `5432` внутри Docker-сети
+* `dev_app` (`PHP 8.3 FPM`)
+* `dev_worker` (`queue:work`)
+* `dev_reverb` (`reverb:start`)
+* `dev_scheduler` (`schedule:run`)
+* `dev_nginx` (HTTP) — `http://localhost:8080`
+* `dev_mailpit` (перехват писем на `1025`, веб-интерфейс) — `http://localhost:8025`
+* `dev_frontend` (`Node 24`) — `http://localhost:5173`
 
-### Запуск `prod` (зафиксированный состав, HTTPS/TLS, без Mailpit)
+### Шаг 3. Запуск `prod`-контура
 
-Перед запуском заполните реальные значения в `~/messenger-infra/prod/shared/.env`, `~/messenger-infra/prod/app/.env` и `~/messenger-infra/prod/frontend/.env`:
+Перед запуском `prod` проверьте сертификаты в `~/messenger-infra/prod/nginx/certs/` (`server.crt` и `server.key`) и параметры `SMTP_*` / `DB_*` / `REVERB_*`:
 
 ```bash
 ~/messenger-infra/deploy.sh prod apply
@@ -115,11 +126,9 @@ chmod +x ~/messenger-infra/deploy.sh
 
 ```
 
-Стандартные порты в `prod`: `80` и `443`.
-
 ---
 
-## 4. Остановка и устранение конфликтов
+## 4. Остановка окружения
 
 ```bash
 # Остановка dev
@@ -130,4 +139,17 @@ chmod +x ~/messenger-infra/deploy.sh
 
 ```
 
-Если при запуске возникает ошибка занятого порта (`address already in use`), освободите нужный порт на хосте или измените внешний порт в соответствующем `docker-compose.yml` и `.env`, после чего повторно выполните `apply`.
+---
+
+## 5. Частые проблемы и диагностика
+
+* **Конфликт портов на хосте (`address already in use`):** проверьте занятые порты (`ss -tulpn` на Linux, `lsof -iTCP -sTCP:LISTEN` на macOS, `Get-NetTCPConnection -State Listen` в PowerShell на Windows). Освободите порт или измените внешний порт в соответствующем `docker-compose.yml` и `.env`.
+* **Ошибка при удалении сети (`network ... has active endpoints`):** используйте остановку контура целиком (`./deploy.sh dev down`).
+* **Проверка БД и логов:**
+```bash
+docker exec dev_postgres pg_isready -U dev_user -d messenger_dev
+docker logs -f dev_worker
+docker logs -f dev_reverb
+docker logs -f dev_frontend
+
+```
