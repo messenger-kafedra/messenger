@@ -21,17 +21,15 @@ class User extends Authenticatable
         'last_name',
         'phone',
         'email',
-        'password',
+        'password_hash',
         'avatar_url',
         'bio',
-        'role',
-        'status',
         'presence_status',
-        'last_seen_at',
+        'last_seen',
     ];
 
     protected $hidden = [
-        'password',
+        'password_hash',
         'remember_token',
     ];
 
@@ -39,9 +37,19 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'last_seen_at' => 'datetime',
-            'password' => 'hashed',
+            'last_seen' => 'datetime',
+            'password_hash' => 'hashed',
         ];
+    }
+
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash';
+    }
+
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(UserSession::class);
     }
 
     public function settings(): HasOne
