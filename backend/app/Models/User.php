@@ -60,13 +60,14 @@ class User extends Authenticatable
     public function chats(): BelongsToMany
     {
         return $this->belongsToMany(Chat::class, 'chat_members')
+            ->using(ChatMember::class)
             ->withPivot([
                 'id',
                 'role',
                 'unread_count',
                 'is_pinned',
                 'is_archived',
-                'notifications_enabled',
+                'joined_at',
                 'can_send_messages',
             ])
             ->withTimestamps();
