@@ -1,7 +1,5 @@
 # Поднятие окружения Messenger (Linux, macOS, Windows)
 
-Инструкция описывает подготовку хоста, сборку базовых образов и запуск контуров `dev` и `prod` через Docker Compose.
-
 ---
 
 ## 1. Подготовка ОС
@@ -13,9 +11,6 @@
 ```bash
 sudo usermod -aG docker "$USER"
 newgrp docker
-
-```
-
 
 3. Проверьте занятые порты, чтобы избежать конфликтов (`address already in use`):
 ```bash
