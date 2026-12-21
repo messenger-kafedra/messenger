@@ -1,4 +1,3 @@
-# Messenger — README (Backend & Frontend)
 
 Стек проекта:
 
