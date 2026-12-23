@@ -13,13 +13,14 @@ class ValidationExceptionHandler
         ValidationException $exception,
         Request $request
     ): ?JsonResponse {
-        if (!$request->routeIs('register', 'check-username')) {
+        if (!$request->routeIs('register', 'check-username', 'api.login')) {
             return null;
         }
 
         $failed = $exception->validator->failed();
 
         $status = match (true) {
+            $request->routeIs('api.login') => 400,
             collect($failed)->contains(
                 fn ($rules) => isset($rules['Required'])
             ) => 400,

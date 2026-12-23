@@ -9,9 +9,27 @@ Route::post('/register', RegisterController::class)
     ->name('register');
 
 Route::get('/user', function (Request $request) {
-    return $request->user();
+    abort_unless($request->user()->status === "active", 403);
+
+    return response()->json(new \App\Http\Resources\UserResource($request->user()));
 })->middleware('auth:sanctum');
 
 Route::get('/check-username', \App\Http\Controllers\Auth\CheckUsernameController::class)
     ->middleware('throttle:30,1,availability:')
     ->name('check-username');
+
+Route::post('/login', \App\Http\Controllers\Auth\LoginController::class)
+    ->middleware('throttle:5,1,login:')
+    ->name('api.login');
+
+Route::post('/logout', function (Request $request) {
+    $token = $request->user()->currentAccessToken();
+
+    if (!$token instanceof \Laravel\Sanctum\PersonalAccessToken) {
+        return response()->json(['message' => 'Требуется токен доступа'], 401);
+    }
+
+    $token->delete();
+
+    return response()->noContent();
+})->middleware('auth:sanctum')->name('logout');
