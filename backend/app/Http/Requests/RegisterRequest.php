@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\InternationalPhone;
+use App\Rules\UniqueUsername;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterRequest extends FormRequest
@@ -9,6 +11,17 @@ class RegisterRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    public function validationData(): array
+    {
+        $data = parent::validationData();
+
+        if (is_string($data['phone'] ?? null)) {
+            $data['phone'] = InternationalPhone::normalize($data['phone']);
+        }
+
+        return $data;
     }
 
     public function rules(): array
@@ -27,7 +40,7 @@ class RegisterRequest extends FormRequest
                 'bail',
                 'required',
                 'string',
-                'regex:/\A\+[1-9][0-9]{7,14}\z/',
+                new InternationalPhone(),
                 'unique:users,phone',
             ],
 
@@ -38,7 +51,7 @@ class RegisterRequest extends FormRequest
                 'min:2',
                 'max:50',
                 'regex:/\A[a-zA-Z0-9_]+\z/',
-                'unique:users,username',
+                new UniqueUsername(),
             ],
 
             'password' => [
@@ -76,14 +89,12 @@ class RegisterRequest extends FormRequest
             'name.regex' => 'Имя может содержать только буквы, одиночные пробелы, дефисы и апострофы.',
 
             'phone.string' => 'Введите корректный номер телефона.',
-            'phone.regex' => 'Введите корректный номер телефона.',
             'phone.unique' => 'Этот номер телефона уже используется в другом аккаунте.',
 
             'username.string' => 'Некорректный формат username.',
-            'username.min' => 'Username должен содержать от 2 до 50 символов.',
-            'username.max' => 'Username должен содержать от 2 до 50 символов.',
-            'username.regex' => 'Используйте латинские буквы, цифры и нижнее подчеркивание.',
-            'username.unique' => 'Это имя пользователя уже занято. Выберите другое.',
+            'username.min' => 'Username должен содержать от 2 до 50 символов. Используйте латинские буквы, цифры и нижнее подчеркивание',
+            'username.max' => 'Username должен содержать от 2 до 50 символов. Используйте латинские буквы, цифры и нижнее подчеркивание',
+            'username.regex' => 'Username должен содержать от 2 до 50 символов. Используйте латинские буквы, цифры и нижнее подчеркивание',
 
             'password.string' => 'Пароль не соответствует требованиям безопасности.',
             'password.min' => 'Пароль не соответствует требованиям безопасности.',

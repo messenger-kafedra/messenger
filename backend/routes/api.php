@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', RegisterController::class)
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:5,1,register:')
     ->name('register');
 
 Route::get('/user', function (Request $request) {
