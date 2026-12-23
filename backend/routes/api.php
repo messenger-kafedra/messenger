@@ -9,7 +9,9 @@ Route::post('/register', RegisterController::class)
     ->name('register');
 
 Route::get('/user', function (Request $request) {
-    return $request->user();
+    abort_unless($request->user()->status === "active", 403);
+
+    return response()->json(new \App\Http\Resources\UserResource($request->user()));
 })->middleware('auth:sanctum');
 
 Route::get('/check-username', \App\Http\Controllers\Auth\CheckUsernameController::class)
