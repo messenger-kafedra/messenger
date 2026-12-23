@@ -13,7 +13,7 @@ class ValidationExceptionHandler
         ValidationException $exception,
         Request $request
     ): ?JsonResponse {
-        if (!$request->routeIs('register')) {
+        if (!$request->routeIs('register', 'check-username')) {
             return null;
         }
 

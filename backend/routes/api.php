@@ -11,3 +11,7 @@ Route::post('/register', RegisterController::class)
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+Route::get('/check-username', \App\Http\Controllers\Auth\CheckUsernameController::class)
+    ->middleware('throttle:30,1,availability:')
+    ->name('check-username');
