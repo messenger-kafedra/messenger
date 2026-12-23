@@ -15,3 +15,7 @@ Route::get('/user', function (Request $request) {
 Route::get('/check-username', \App\Http\Controllers\Auth\CheckUsernameController::class)
     ->middleware('throttle:30,1,availability:')
     ->name('check-username');
+
+Route::post('/login', \App\Http\Controllers\Auth\LoginController::class)
+    ->middleware('throttle:5,1,login:')
+    ->name('api.login');
