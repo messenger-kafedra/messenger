@@ -2,6 +2,7 @@
 
 namespace App\Exceptions\Handlers;
 
+use App\Rules\UniqueUsername;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -12,7 +13,7 @@ class ValidationExceptionHandler
         ValidationException $exception,
         Request $request
     ): ?JsonResponse {
-        if (!$request->routeIs('register')) {
+        if (!$request->routeIs('register', 'check-username')) {
             return null;
         }
 
@@ -23,7 +24,7 @@ class ValidationExceptionHandler
                 fn ($rules) => isset($rules['Required'])
             ) => 400,
 
-            isset($failed['username']['Unique']),
+            isset($failed['username'][UniqueUsername::class]),
             isset($failed['phone']['Unique']) => 409,
 
             isset($failed['username']),
@@ -33,7 +34,9 @@ class ValidationExceptionHandler
         };
 
         return response()->json([
-            'message' => $exception->validator->errors()->first(),
+            'message' => $status === 409
+                ? (isset($failed['phone']['Unique']) ? $exception->errors()['phone'][0] : $exception->errors()['username'][0])
+                : $exception->validator->errors()->first(),
             'errors' => $exception->errors(),
         ], $status);
     }

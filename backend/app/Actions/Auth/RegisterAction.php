@@ -15,7 +15,7 @@ class RegisterAction
                 'last_name' => $data['last_name'] ?? null,
                 'username' => $data['username'],
                 'phone' => $data['phone'],
-                'password_hash' => $data['password'],
+                'password_hash' => \Illuminate\Support\Facades\Hash::make($data['password']),
             ]);
 
             $user->settings()->create();

@@ -47,6 +47,11 @@ class User extends Authenticatable
         return 'password_hash';
     }
 
+    public function scopeByUsername(\Illuminate\Database\Eloquent\Builder $query, string $username): void
+    {
+        $query->whereRaw('LOWER(username) = LOWER(?)', [$username]);
+    }
+
     public function sessions(): HasMany
     {
         return $this->hasMany(UserSession::class);
