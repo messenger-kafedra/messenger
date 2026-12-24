@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\SessionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -33,3 +34,7 @@ Route::post('/logout', function (Request $request) {
 
     return response()->noContent();
 })->middleware('auth:sanctum')->name('logout');
+
+Route::middleware('auth:sanctum')->prefix('sessions')->group(function () {
+    Route::get('/', [SessionController::class, 'index']);
+});
