@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
 import { computed, ref } from 'vue'
 import { ChatList } from '@/widgets/chat-list'
 import { ChatWindow } from '@/widgets/chat-window'
+import { ProfileMenu } from '@/widgets/profile-menu'
 import type { Chat } from '@/entities/chat'
 import type { Message } from '@/entities/message'
 
@@ -97,6 +97,23 @@ function onSendMessage(text: string) {
     isRead: true,
   })
 }
+
+function onDeleteMessage(id: number) {
+  messages.value = messages.value.filter((message) => message.id !== id)
+}
+
+function onCreateChat(names: string[]) {
+  for (const name of names) {
+    if (chats.value.some((chat) => chat.title === name)) continue
+    chats.value.push({
+      id: Date.now() + chats.value.length,
+      title: name,
+      lastMessage: '',
+      lastMessageTime: '',
+      unreadCount: 0,
+    })
+  }
+}
 </script>
 
 <template>
@@ -125,17 +142,7 @@ function onSendMessage(text: string) {
         />
       </div>
 
-      <RouterLink class="flex items-center gap-3" to="/settings">
-        <p class="text-sm font-medium text-slate-700">Мой профиль</p>
-        <div
-          class="relative flex size-9 items-center justify-center rounded-full bg-btn-from text-xs font-bold text-white"
-        >
-          ИА
-          <div
-            class="absolute bottom-0 right-0 size-2.5 rounded-full bg-online"
-          />
-        </div>
-      </RouterLink>
+      <ProfileMenu />
     </header>
 
     <div class="flex min-h-0 flex-1">
@@ -143,6 +150,7 @@ function onSendMessage(text: string) {
         :chats="chats"
         :active-chat-id="activeChatId"
         @select="activeChatId = $event"
+        @create="onCreateChat"
       />
 
       <ChatWindow
@@ -150,6 +158,7 @@ function onSendMessage(text: string) {
         :chat="activeChat"
         :messages="messages"
         @send="onSendMessage"
+        @delete="onDeleteMessage"
       />
 
       <main v-else class="flex flex-1 items-center justify-center p-6">

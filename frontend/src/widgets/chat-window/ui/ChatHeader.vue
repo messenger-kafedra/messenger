@@ -6,7 +6,16 @@ defineProps<{
   chat: Chat
 }>()
 
+const emit = defineEmits<{
+  (e: 'block'): void
+}>()
+
 const isMenuOpen = ref(false)
+
+function onBlock() {
+  isMenuOpen.value = false
+  emit('block')
+}
 </script>
 
 <template>
@@ -39,7 +48,6 @@ const isMenuOpen = ref(false)
       <button
         type="button"
         class="cursor-pointer rounded-full p-2 transition-colors hover:bg-slate-100"
-        aria-label="Меню чата"
         @click="isMenuOpen = !isMenuOpen"
       >
         <img src="@/shared/assets/images/icons/dots.svg" alt="" />
@@ -49,7 +57,7 @@ const isMenuOpen = ref(false)
 
       <div
         v-if="isMenuOpen"
-        class="absolute right-0 top-full z-30 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg"
+        class="absolute right-0 top-[calc(100%+8px)] z-30 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg"
       >
         <button
           type="button"
@@ -62,7 +70,7 @@ const isMenuOpen = ref(false)
         <button
           type="button"
           class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-red-500 transition-colors hover:bg-red-50"
-          @click="isMenuOpen = false"
+          @click="onBlock"
         >
           <img src="@/shared/assets/images/icons/block.svg" alt="" class="size-[18px] shrink-0" />
           Заблокировать
