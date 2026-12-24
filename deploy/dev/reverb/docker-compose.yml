@@ -1,0 +1,17 @@
+services:
+  reverb:
+    image: messenger-php:8.3
+    container_name: dev_reverb
+    restart: unless-stopped
+    env_file: ../app/.env
+    volumes:
+      - ${APP_CODE_PATH}:/var/www/html
+    command: >
+      sh -c 'if [ -f /var/www/html/artisan ]; then exec php /var/www/html/artisan reverb:start --host=0.0.0.0 --port=8080; else echo "Waiting for code..."; exec sleep infinity; fi'
+    networks:
+      messenger_net:
+        aliases: [reverb]
+networks:
+  messenger_net:
+    name: messenger_dev_net
+    external: true
