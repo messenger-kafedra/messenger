@@ -16,7 +16,6 @@ class SessionController extends Controller
 {
     private function checkAccess(Request $request): void
     {
-        abort_unless($request->user()->status === 'active', 403);
         abort_unless($request->user()->currentAccessToken() instanceof PersonalAccessToken, 401);
     }
 

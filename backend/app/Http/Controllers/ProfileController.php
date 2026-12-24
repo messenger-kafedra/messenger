@@ -12,7 +12,6 @@ class ProfileController extends Controller
 {
     public function show(Request $request): JsonResponse
     {
-        abort_unless($request->user()->status === 'active', 403);
 
         return response()->json(new ProfileResource($request->user()));
     }

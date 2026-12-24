@@ -1,24 +1,18 @@
 <?php
 
 use App\Http\Controllers\Auth\CheckUsernameController;
+use App\Http\Controllers\Auth\CurrentUserController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Resources\UserResource;
-use Illuminate\Http\Request;
+use App\Http\Middleware\EnsureActiveUser;
 use Illuminate\Support\Facades\Route;
-use Laravel\Sanctum\PersonalAccessToken;
 
 Route::post('/register', RegisterController::class)
     ->middleware('throttle:5,1,register:')
     ->name('register');
-
-Route::get('/user', function (Request $request) {
-    abort_unless($request->user()->status === 'active', 403);
-
-    return response()->json(new UserResource($request->user()));
-})->middleware('auth:sanctum');
 
 Route::get('/check-username', CheckUsernameController::class)
     ->middleware('throttle:30,1,availability:')
@@ -28,23 +22,16 @@ Route::post('/login', LoginController::class)
     ->middleware('throttle:5,1,login:')
     ->name('api.login');
 
-Route::post('/logout', function (Request $request) {
-    $token = $request->user()->currentAccessToken();
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', LogoutController::class)->name('logout');
 
-    if (! $token instanceof PersonalAccessToken) {
-        return response()->json(['message' => 'Требуется токен доступа'], 401);
-    }
+    Route::middleware(EnsureActiveUser::class)->group(function () {
+        Route::get('/user', CurrentUserController::class);
+        Route::get('/profile', [ProfileController::class, 'show']);
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
-    $token->delete();
-
-    return response()->noContent();
-})->middleware('auth:sanctum')->name('logout');
-
-Route::middleware('auth:sanctum')->prefix('sessions')->group(function () {
-    Route::get('/', [SessionController::class, 'index']);
-    Route::delete('/{session}', [SessionController::class, 'destroy'])->whereUuid('session');
-    Route::delete('/others', [SessionController::class, 'destroyOthers']);
+        Route::get('/sessions', [SessionController::class, 'index']);
+        Route::delete('/sessions/others', [SessionController::class, 'destroyOthers']);
+        Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])->whereUuid('session');
+    });
 });
-
-Route::get('/profile', [ProfileController::class, 'show'])->middleware('auth:sanctum');
-Route::patch('/profile', [ProfileController::class, 'update'])->middleware('auth:sanctum')->name('profile.update');

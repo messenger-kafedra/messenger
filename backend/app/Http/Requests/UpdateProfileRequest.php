@@ -9,7 +9,7 @@ class UpdateProfileRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->status === 'active';
+        return true;
     }
 
     public function rules(): array
