@@ -38,4 +38,5 @@ Route::post('/logout', function (Request $request) {
 Route::middleware('auth:sanctum')->prefix('sessions')->group(function () {
     Route::get('/', [SessionController::class, 'index']);
     Route::delete("/{session}", [SessionController::class, "destroy"])->whereUuid("session");
+    Route::delete("/others", [SessionController::class, "destroyOthers"]);
 });

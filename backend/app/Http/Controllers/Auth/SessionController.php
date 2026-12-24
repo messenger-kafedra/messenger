@@ -56,4 +56,14 @@ class SessionController
 
         return response()->noContent();
     }
+
+    public function destroyOthers(Request $request): Response
+    {
+        $current = $this->currentId($request);
+        $ids = $request->user()->sessions()->select('personal_access_token_id');
+
+        $request->user()->tokens()->whereIn('id', $ids)->where('id', '!=', $current)->delete();
+
+        return response()->noContent();
+    }
 }
