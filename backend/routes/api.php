@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -40,3 +41,5 @@ Route::middleware('auth:sanctum')->prefix('sessions')->group(function () {
     Route::delete("/{session}", [SessionController::class, "destroy"])->whereUuid("session");
     Route::delete("/others", [SessionController::class, "destroyOthers"]);
 });
+
+Route::get('/profile', [ProfileController::class, 'show'])->middleware('auth:sanctum');
