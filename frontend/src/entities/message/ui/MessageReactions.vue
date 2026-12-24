@@ -15,11 +15,7 @@ defineProps<{
       :key="reaction.type"
       class="flex h-7 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700"
     >
-      <img
-        :src="reaction.type === 'heart' ? heartIcon : thumbupIcon"
-        alt=""
-        class="h-3.5 w-auto"
-      />
+      <img :src="reaction.type === 'heart' ? heartIcon : thumbupIcon" alt="" class="h-3.5 w-auto" />
       <span>{{ reaction.count }}</span>
     </div>
   </div>
