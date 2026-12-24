@@ -14,6 +14,9 @@ const routes = [
   {
     path: '/settings', name: 'settings', component: () => import('@/pages/settings/ui/SettingsView.vue'),
   },
+  {
+    path: '/reset', name: 'reset', component: () => import('@/pages/reset/ui/ResetPasswordView.vue'),
+  },
 ]
 
 const router = createRouter({
