@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { computed, ref } from 'vue'
 import { ChatList } from '@/widgets/chat-list'
 import { ChatWindow } from '@/widgets/chat-window'
@@ -124,7 +125,7 @@ function onSendMessage(text: string) {
         />
       </div>
 
-      <div class="flex items-center gap-3">
+      <RouterLink class="flex items-center gap-3" to="/settings">
         <p class="text-sm font-medium text-slate-700">Мой профиль</p>
         <div
           class="relative flex size-9 items-center justify-center rounded-full bg-btn-from text-xs font-bold text-white"
@@ -134,7 +135,7 @@ function onSendMessage(text: string) {
             class="absolute bottom-0 right-0 size-2.5 rounded-full bg-online"
           />
         </div>
-      </div>
+      </RouterLink>
     </header>
 
     <div class="flex min-h-0 flex-1">
