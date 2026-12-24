@@ -21,17 +21,15 @@ class User extends Authenticatable
         'last_name',
         'phone',
         'email',
-        'password',
+        'password_hash',
         'avatar_url',
         'bio',
-        'role',
-        'status',
         'presence_status',
-        'last_seen_at',
+        'last_seen',
     ];
 
     protected $hidden = [
-        'password',
+        'password_hash',
         'remember_token',
     ];
 
@@ -39,9 +37,24 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'last_seen_at' => 'datetime',
-            'password' => 'hashed',
+            'last_seen' => 'datetime',
+            'password_hash' => 'hashed',
         ];
+    }
+
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash';
+    }
+
+    public function scopeByUsername(\Illuminate\Database\Eloquent\Builder $query, string $username): void
+    {
+        $query->whereRaw('LOWER(username) = LOWER(?)', [$username]);
+    }
+
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(UserSession::class);
     }
 
     public function settings(): HasOne
@@ -52,13 +65,14 @@ class User extends Authenticatable
     public function chats(): BelongsToMany
     {
         return $this->belongsToMany(Chat::class, 'chat_members')
+            ->using(ChatMember::class)
             ->withPivot([
                 'id',
                 'role',
                 'unread_count',
                 'is_pinned',
                 'is_archived',
-                'notifications_enabled',
+                'joined_at',
                 'can_send_messages',
             ])
             ->withTimestamps();
@@ -71,7 +85,7 @@ class User extends Authenticatable
 
     public function messages(): HasMany
     {
-        return $this->hasMany(Message::class);
+        return $this->hasMany(Message::class, 'sender_id');
     }
 
     public function contacts(): HasMany
@@ -86,6 +100,6 @@ class User extends Authenticatable
 
     public function receivedComplaints(): HasMany
     {
-        return $this->hasMany(Complaint::class, 'target_user_id');
+        return $this->hasMany(Complaint::class, 'reported_user_id');
     }
 }

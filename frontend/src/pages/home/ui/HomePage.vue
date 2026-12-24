@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { computed, ref } from 'vue'
 import { ChatList } from '@/widgets/chat-list'
+import { ChatWindow } from '@/widgets/chat-window'
 import type { Chat } from '@/entities/chat'
+import type { Message } from '@/entities/message'
 
 const chats = ref<Chat[]>([
   {
@@ -30,6 +32,71 @@ const chats = ref<Chat[]>([
 ])
 
 const activeChatId = ref<number | null>(null)
+
+const activeChat = computed(() => chats.value.find((chat) => chat.id === activeChatId.value))
+
+const messages = ref<Message[]>([
+  {
+    id: 1,
+    text: 'привет погнали гулять в субботу\nляляляля',
+    time: '10:20',
+    isOwn: false,
+    isRead: true,
+  },
+  {
+    id: 2,
+    text: 'гоу да давай сам хотел',
+    time: '10:41',
+    isOwn: true,
+    isRead: true,
+  },
+  {
+    id: 3,
+    text: 'Чекай мем какой',
+    imageUrl:
+      'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80',
+    time: '10:20',
+    isOwn: false,
+    isRead: true,
+    reactions: [
+      { type: 'heart', count: 1 },
+      { type: 'thumbup', count: 1 },
+    ],
+  },
+  {
+    id: 4,
+    text: 'ляляляляляляляляляляляляляляля',
+    time: '10:20',
+    isOwn: true,
+    isRead: true,
+    replyTo: {
+      author: 'Семён',
+      text: 'туттуттуттуттуттуттуттуттуттуттуттуттуттуттуттуттутту',
+    },
+  },
+  {
+    id: 5,
+    imageUrl:
+      'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=800&q=80',
+    time: '10:20',
+    isOwn: true,
+    isRead: true,
+    replyTo: {
+      author: 'Семён',
+      text: 'Чекай мем какой',
+    },
+  },
+])
+
+function onSendMessage(text: string) {
+  messages.value.push({
+    id: Date.now(),
+    text,
+    time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+    isOwn: true,
+    isRead: true,
+  })
+}
 </script>
 
 <template>
@@ -78,7 +145,14 @@ const activeChatId = ref<number | null>(null)
         @select="activeChatId = $event"
       />
 
-      <main class="flex flex-1 items-center justify-center p-6">
+      <ChatWindow
+        v-if="activeChat"
+        :chat="activeChat"
+        :messages="messages"
+        @send="onSendMessage"
+      />
+
+      <main v-else class="flex flex-1 items-center justify-center p-6">
         <div
           class="flex w-full max-w-md flex-col items-center rounded-3xl border border-btn-from/30 bg-linear-to-r from-[#B7C7F7]/30 to-[#D5DAEB]/40 px-8 py-14 text-center"
         >

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -15,19 +16,19 @@ class Message extends Model
 
     protected $fillable = [
         'chat_id',
-        'user_id',
+        'sender_id',
         'reply_to_message_id',
+        'type',
+        'quoted_message_id',
         'quoted_text',
-        'forwarded_from_user_id',
+        'forwarded_from_message_id',
         'text',
-        'is_read',
         'edited_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'is_read' => 'boolean',
             'edited_at' => 'datetime',
         ];
     }
@@ -39,7 +40,7 @@ class Message extends Model
 
     public function sender(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'sender_id');
     }
 
     public function replyTo(): BelongsTo
@@ -54,7 +55,17 @@ class Message extends Model
 
     public function forwardedFrom(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'forwarded_from_user_id');
+        return $this->belongsTo(self::class, 'forwarded_from_message_id');
+    }
+
+    public function quotedMessage(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'quoted_message_id');
+    }
+
+    public function readers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'message_reads')->withPivot('read_at');
     }
 
     public function attachments(): HasMany

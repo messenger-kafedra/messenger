@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: dev_postgres
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - dev_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      messenger_net:
+        aliases: [postgres]
+
+volumes:
+  dev_pgdata:
+    name: messenger_dev_pgdata
+
+networks:
+  messenger_net:
+    name: messenger_dev_net
+    driver: bridge

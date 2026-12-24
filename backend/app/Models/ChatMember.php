@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class ChatMember extends Model
+class ChatMember extends Pivot
 {
     use HasFactory, HasUuids;
+
+    protected $table = 'chat_members';
 
     protected $fillable = [
         'chat_id',
@@ -18,7 +20,7 @@ class ChatMember extends Model
         'unread_count',
         'is_pinned',
         'is_archived',
-        'notifications_enabled',
+        'joined_at',
         'can_send_messages',
     ];
 
@@ -28,7 +30,7 @@ class ChatMember extends Model
             'unread_count' => 'integer',
             'is_pinned' => 'boolean',
             'is_archived' => 'boolean',
-            'notifications_enabled' => 'boolean',
+            'joined_at' => 'datetime',
             'can_send_messages' => 'boolean',
         ];
     }
