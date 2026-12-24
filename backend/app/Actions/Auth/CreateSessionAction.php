@@ -3,7 +3,6 @@
 namespace App\Actions\Auth;
 
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class CreateSessionAction
 {
@@ -12,17 +11,16 @@ class CreateSessionAction
         ?string $deviceInfo,
         ?string $ipAddress
     ): string {
-        return DB::transaction(function () use ($user, $deviceInfo, $ipAddress) {
-            $token = $user->createToken('messenger');
+        $token = $user->createToken('messenger');
 
-            $user->sessions()->create([
-                'personal_access_token_id' => $token->accessToken->getKey(),
-                'device_info' => $deviceInfo,
-                'ip_address' => $ipAddress,
-                'expires_at' => $token->accessToken->expires_at,
-            ]);
+        $user->sessions()->create([
+            'personal_access_token_id' => $token->accessToken->getKey(),
+            'device_info' => $deviceInfo,
+            'ip_address' => $ipAddress,
+            'expires_at' => $token->accessToken->expires_at,
+        ]);
 
-            return $token->plainTextToken;
-        });
+        return $token->plainTextToken;
+
     }
 }

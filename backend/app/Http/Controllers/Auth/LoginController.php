@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\Auth\LoginAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserResource;
+use App\Services\Auth\LoginService;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class LoginController extends Controller
 {
-    public function __invoke(LoginRequest $request, LoginAction $action): JsonResponse
+    public function __invoke(LoginRequest $request, LoginService $service): JsonResponse
     {
         try {
-            [$user, $token] = $action->execute(
+            $result = $service->execute(
                 $request->validated('login'),
                 $request->validated('password'),
                 $request->userAgent(),
@@ -24,7 +24,7 @@ class LoginController extends Controller
             return response()->json(['message' => $e->getMessage()], $e->getStatusCode());
         }
 
-        return response()->json(['token' => $token, 'user' => new UserResource($user)])
+        return response()->json(['token' => $result['token'], 'user' => new UserResource($result['user'])])
             ->header('Cache-Control', 'no-store');
     }
 }
