@@ -44,4 +44,16 @@ class SessionController
 
         return response()->json(['sessions' => $sessions]);
     }
+
+    public function destroy(Request $request, string $session): Response
+    {
+        $current = $this->currentId($request);
+        $record = $request->user()->sessions()->findOrFail($session);
+        $tokenId = (int) $record->personal_access_token_id;
+        abort_if($tokenId === $current, 409, 'Для текущего устройства используйте выход из аккаунта.');
+
+        $request->user()->tokens()->whereKey($tokenId)->delete();
+
+        return response()->noContent();
+    }
 }
