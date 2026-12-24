@@ -10,7 +10,7 @@ class RegistrationConflictHandler
 {
     public function __invoke(UniqueConstraintViolationException $e, Request $request): ?JsonResponse
     {
-        if (!$request->routeIs('register')) {
+        if (! $request->routeIs('register', 'profile.update')) {
             return null;
         }
 
