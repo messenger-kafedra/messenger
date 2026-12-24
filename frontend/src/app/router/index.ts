@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { HomePage } from '@/pages/home'
 
 const routes = [
   {
@@ -11,6 +10,9 @@ const routes = [
   },
   {
     path: '/login', name: 'login', component: () => import('@/pages/login/ui/LoginView.vue'),
+  },
+  {
+    path: '/settings', name: 'settings', component: () => import('@/pages/settings/ui/SettingsView.vue'),
   },
 ]
 
