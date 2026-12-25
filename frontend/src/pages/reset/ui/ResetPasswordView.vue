@@ -9,7 +9,7 @@ const login = ref('')
 const password = ref('')
 const repeatPassword = ref('')
 
-function goBack() {
+const goBack = () => {
   if (step.value === 2) {
     step.value = 1
     return
@@ -17,7 +17,7 @@ function goBack() {
   router.push('/login')
 }
 
-function savePassword() {
+const savePassword = () => {
   router.push('/login')
 }
 </script>

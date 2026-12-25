@@ -21,7 +21,7 @@ const timerLabel = computed(() => {
   return `${minutes}:${seconds}`
 })
 
-function restartTimer() {
+const restartTimer = () => {
   secondsLeft.value = 60
 }
 

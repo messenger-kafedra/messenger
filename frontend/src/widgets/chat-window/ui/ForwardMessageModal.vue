@@ -27,13 +27,13 @@ const filteredChats = computed(() => {
   )
 })
 
-function toggleChat(id: number) {
+const toggleChat = (id: number) => {
   selected.value = selected.value.includes(id)
     ? selected.value.filter((chatId) => chatId !== id)
     : [...selected.value, id]
 }
 
-function forward() {
+const forward = () => {
   if (!selected.value.length) return
   emit('forward', [...selected.value])
 }

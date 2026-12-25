@@ -34,13 +34,13 @@ const filteredContacts = computed(() => {
   )
 })
 
-function toggleContact(id: number) {
+const toggleContact = (id: number) => {
   selected.value = selected.value.includes(id)
     ? selected.value.filter((contactId) => contactId !== id)
     : [...selected.value, id]
 }
 
-function createChat() {
+const createChat = () => {
   if (!selected.value.length) return
   const names = contacts
     .filter((contact) => selected.value.includes(contact.id))

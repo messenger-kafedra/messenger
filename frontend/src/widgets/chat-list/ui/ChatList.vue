@@ -15,7 +15,7 @@ const emit = defineEmits<{
 
 const isNewChatOpen = ref(false)
 
-function onCreate(names: string[]) {
+const onCreate = (names: string[]) => {
   isNewChatOpen.value = false
   emit('create', names)
 }
