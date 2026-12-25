@@ -26,24 +26,24 @@ const deleteMessage = ref<Message | null>(null)
 const isForwardOpen = ref(false)
 const isBlockOpen = ref(false)
 
-function onSend() {
+const onSend = () => {
   const text = draft.value.trim()
   if (!text) return
   emit('send', text)
   draft.value = ''
 }
 
-function openMenu(payload: { message: Message; x: number; y: number }) {
+const openMenu = (payload: { message: Message; x: number; y: number }) => {
   menuMessage.value = payload.message
   menuX.value = payload.x
   menuY.value = payload.y
 }
 
-function closeMenu() {
+const closeMenu = () => {
   menuMessage.value = null
 }
 
-function onMenuAction(action: string) {
+const onMenuAction = (action: string) => {
   const message = menuMessage.value
   menuMessage.value = null
   if (!message) return
@@ -63,13 +63,13 @@ function onMenuAction(action: string) {
   }
 }
 
-function confirmDelete() {
+const confirmDelete = () => {
   if (!deleteMessage.value) return
   emit('delete', deleteMessage.value.id)
   deleteMessage.value = null
 }
 
-function confirmBlock() {
+const confirmBlock = () => {
   isBlockOpen.value = false
 }
 </script>

@@ -88,7 +88,7 @@ const messages = ref<Message[]>([
   },
 ])
 
-function onSendMessage(text: string) {
+const onSendMessage = (text: string) => {
   messages.value.push({
     id: Date.now(),
     text,
@@ -98,11 +98,11 @@ function onSendMessage(text: string) {
   })
 }
 
-function onDeleteMessage(id: number) {
+const onDeleteMessage = (id: number) => {
   messages.value = messages.value.filter((message) => message.id !== id)
 }
 
-function onCreateChat(names: string[]) {
+const onCreateChat = (names: string[]) => {
   for (const name of names) {
     if (chats.value.some((chat) => chat.title === name)) continue
     chats.value.push({

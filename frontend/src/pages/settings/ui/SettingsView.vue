@@ -55,34 +55,34 @@ const toggles = ref({
   twoFactor: false,
 })
 
-function closeModal() {
+const closeModal = () => {
   modal.value = ''
 }
 
-function leaveSettings() {
+const leaveSettings = () => {
   router.push('/')
 }
 
-function openEmailModal() {
+const openEmailModal = () => {
   modal.value = profile.value.email ? 'changeEmail' : 'linkEmail'
 }
 
-function submitEmail(value: string) {
+const submitEmail = (value: string) => {
   pendingEmail.value = value.trim() || 'semyon@mail.ru'
   modal.value = 'confirmCode'
 }
 
-function confirmCode() {
+const confirmCode = () => {
   profile.value.email = pendingEmail.value
   closeModal()
 }
 
-function confirmTwoFactor() {
+const confirmTwoFactor = () => {
   toggles.value.twoFactor = modal.value === 'enable2fa'
   closeModal()
 }
 
-function openEndSession(name: string) {
+const openEndSession = (name: string) => {
   deviceName.value = name
   modal.value = 'endSession'
 }

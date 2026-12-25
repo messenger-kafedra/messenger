@@ -12,7 +12,7 @@ const emit = defineEmits<{
 
 const isMenuOpen = ref(false)
 
-function onBlock() {
+const onBlock = () => {
   isMenuOpen.value = false
   emit('block')
 }

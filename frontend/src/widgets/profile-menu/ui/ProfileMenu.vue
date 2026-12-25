@@ -1,14 +1,27 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/features/auth'
 import profileIcon from '@/shared/assets/images/icons/menu/profile.svg'
 import settingsIcon from '@/shared/assets/images/icons/menu/settings.svg'
 import themeIcon from '@/shared/assets/images/icons/menu/theme.svg'
 import logoutIcon from '@/shared/assets/images/icons/menu/logout.svg'
 
 const router = useRouter()
+const auth = useAuthStore()
 
 const isOpen = ref(false)
+
+const displayName = computed(() => auth.user?.name ?? 'Профиль')
+const initials = computed(() => {
+  const value = displayName.value
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+  return value || 'П'
+})
 
 const items = [
   { id: 'profile', label: 'Мой профиль', icon: profileIcon },
@@ -17,10 +30,11 @@ const items = [
   { id: 'logout', label: 'Выйти', icon: logoutIcon },
 ]
 
-function onSelect(id: string) {
+const onSelect = async (id: string) => {
   isOpen.value = false
   if (id === 'logout') {
-    router.push('/login')
+    await auth.logout()
+    await router.push('/login')
     return
   }
   if (id === 'profile' || id === 'settings') router.push('/settings')
@@ -34,7 +48,7 @@ function onSelect(id: string) {
       <div
         class="relative flex size-9 items-center justify-center rounded-full bg-btn-from text-xs font-bold text-white"
       >
-        ИА
+        {{ initials }}
         <div class="absolute bottom-0 right-0 size-2.5 rounded-full bg-online" />
       </div>
     </button>
@@ -46,11 +60,11 @@ function onSelect(id: string) {
       class="absolute right-0 top-[calc(100%+12px)] z-30 w-[345px] overflow-hidden rounded-2xl bg-white shadow-2xl"
     >
       <div class="flex items-center justify-between gap-4 bg-[#E8EEFA] px-5 py-6">
-        <p class="text-xl font-bold text-slate-900">Иван Андреев</p>
+        <p class="text-xl font-bold text-slate-900">{{ displayName }}</p>
         <div
           class="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#1E293B] text-lg font-bold text-white"
         >
-          И
+          {{ initials }}
         </div>
       </div>
 

@@ -24,7 +24,7 @@ const selectedLabel = computed(
     props.options.find((option) => option.value === props.modelValue)?.label ?? props.placeholder,
 )
 
-function select(value: string) {
+const select = (value: string) => {
   emit('update:modelValue', value)
   isOpen.value = false
 }

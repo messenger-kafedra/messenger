@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import type { LoginRequest } from '@/features/auth'
+import { RouterLink, useRouter } from 'vue-router'
+import { ApiError } from '@/shared/api'
+import { useAuthStore, type LoginRequest } from '@/features/auth'
+
+const router = useRouter()
+const auth = useAuthStore()
 
 const form = ref<LoginRequest>({
   login: '',
@@ -9,12 +13,21 @@ const form = ref<LoginRequest>({
 })
 
 const isLoading = ref(false)
+const error = ref('')
 
-async function onSubmit() {
+const onSubmit = async () => {
+  if (isLoading.value) return
+  error.value = ''
   isLoading.value = true
   try {
-    const payload: LoginRequest = { ...form.value }
-    console.log('login submit:', payload)
+    await auth.login({
+      login: form.value.login.trim(),
+      password: form.value.password,
+    })
+    await router.push('/')
+  } catch (err) {
+    error.value =
+      err instanceof ApiError ? err.message : 'Не удалось выполнить запрос. Проверьте соединение'
   } finally {
     isLoading.value = false
   }
@@ -25,7 +38,7 @@ async function onSubmit() {
   <div class="flex min-h-screen flex-col">
     <header class="flex h-20 items-center justify-between bg-surface px-10">
       <span class="text-sm">Авторизация</span>
-      <button class="cursor-pointer p-2" type="button" aria-label="Закрыть">
+      <button class="cursor-pointer p-2" type="button">
         <img class="size-2.5" src="@/shared/assets/images/icons/cross.svg" alt="" />
       </button>
     </header>
@@ -47,6 +60,10 @@ async function onSubmit() {
         @submit.prevent="onSubmit"
       >
         <h2 class="pb-2 text-center text-3xl font-bold">Войти в аккаунт</h2>
+
+        <p v-if="error" class="rounded-2xl bg-red-50 px-4 py-3 text-center text-sm text-red-500">
+          {{ error }}
+        </p>
 
         <div class="flex flex-col gap-2">
           <label class="pl-4 text-sm" for="login">Номер телефона/логин</label>

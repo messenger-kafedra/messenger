@@ -10,7 +10,7 @@ const emit = defineEmits<{
   (e: 'menu', payload: { message: Message; x: number; y: number }): void
 }>()
 
-function openMenu(event: MouseEvent) {
+const openMenu = (event: MouseEvent) => {
   emit('menu', { message: props.message, x: event.clientX, y: event.clientY })
 }
 </script>

@@ -1,1 +1,8 @@
-export type { User, LoginRequest, RegisterRequest, AuthResponse } from './model/types'
+export type {
+  AuthResponse,
+  LoginRequest,
+  RegisterRequest,
+  User,
+  UsernameCheckResponse,
+} from './model/types'
+export { useAuthStore } from './model/authStore'
