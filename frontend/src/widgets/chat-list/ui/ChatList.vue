@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { ChatCard, type Chat } from '@/entities/chat'
+import NewChatModal from './NewChatModal.vue'
 
 defineProps<{
   chats: Chat[]
@@ -8,7 +10,15 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: 'select', id: number): void
+  (e: 'create', names: string[]): void
 }>()
+
+const isNewChatOpen = ref(false)
+
+const onCreate = (names: string[]) => {
+  isNewChatOpen.value = false
+  emit('create', names)
+}
 </script>
 
 <template>
@@ -22,13 +32,14 @@ const emit = defineEmits<{
       <button
         type="button"
         class="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-btn-from to-btn-to text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        @click="isNewChatOpen = true"
       >
         <p class="text-lg leading-none">+</p>
         <p>Создать новый чат</p>
       </button>
     </div>
 
-    <div class="flex-1 space-y-1 overflow-y-auto px-2">
+    <div class="flex flex-1 flex-col gap-1 overflow-y-auto px-2">
       <ChatCard
         v-for="chat in chats"
         :key="chat.id"
@@ -41,5 +52,7 @@ const emit = defineEmits<{
     <div class="p-4">
       <p class="text-xs text-slate-400">Все диалоги</p>
     </div>
+
+    <NewChatModal v-if="isNewChatOpen" @close="isNewChatOpen = false" @create="onCreate" />
   </aside>
 </template>

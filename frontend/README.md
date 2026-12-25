@@ -1,48 +1,40 @@
-# frontend
+# Messenger Frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+Клиентская часть мессенджера на Vue 3, TypeScript, Vite, Pinia и Tailwind CSS.
 
-## Recommended IDE Setup
+## Требования
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- Node.js 24
+- npm
 
-## Recommended Browser Setup
+## Переменные окружения
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+Скопируйте `.env.example` в `.env`:
 
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
+```env
+VITE_API_BASE_URL=http://localhost:8080/api
 ```
 
-### Compile and Hot-Reload for Development
+Переменная используется в `src/shared/api/http.ts` как базовый адрес API.
 
-```sh
+Файл `.env` не попадает в git.
+
+## Запуск
+
+```bash
+npm install
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+Приложение откроется на `http://localhost:5173`.
 
-```sh
+Для работы регистрации и входа backend API должен быть запущен и доступен по адресу из `VITE_API_BASE_URL`.
+
+## Скрипты
+
+```bash
 npm run build
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
+npm run type-check
 npm run lint
+npm run format
 ```

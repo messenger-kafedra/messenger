@@ -14,11 +14,19 @@ export interface LoginRequest {
 
 export interface RegisterRequest {
   name: string
+  phone: string
   username: string
   password: string
+  confirm: string
+  privacy_policy: boolean
 }
 
 export interface AuthResponse {
   token: string
   user: User
+}
+
+export interface UsernameCheckResponse {
+  available: boolean
+  message: string
 }
